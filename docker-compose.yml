@@ -1,0 +1,17 @@
+services:
+  biblioteca-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: biblioteca-api
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"
+    networks:
+      - red-desarrollo
+
+networks:
+  red-desarrollo:
+    external: true
+    name: red-desarrollo
