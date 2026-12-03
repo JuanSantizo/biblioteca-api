@@ -1,18 +1,26 @@
 # Documentación de base de datos
 
-La información se completará conforme se confirme e implemente. No se presuponen nombres, estructuras ni configuraciones.
-
 ## 1. Información general
 
-Pendiente de documentar.
+La API utiliza SQL Server. No se han implementado tablas ni cambios de esquema.
 
 ## 2. Infraestructura y contenedor SQL Server
 
-Se debe reutilizar el contenedor SQL Server existente llamado `sqlserver`; no se debe crear un segundo contenedor SQL Server. Los detalles de infraestructura están pendientes de documentar.
+La aplicación se conecta al contenedor existente `sqlserver` a través de la red Docker externa `red-desarrollo`. El hostname predeterminado es `sqlserver` y el puerto predeterminado es `1433`. Compose administra únicamente el contenedor `biblioteca-api`.
 
 ## 3. Configuración de conexión
 
-Pendiente de documentar. No se han proporcionado credenciales ni parámetros de conexión.
+La conexión se realiza con el paquete Node.js `mssql` y autenticación configurada mediante variables de entorno:
+
+| Variable | Requerida | Valor predeterminado |
+| --- | --- | --- |
+| `DB_SERVER` | No | `sqlserver` |
+| `DB_PORT` | No | `1433` |
+| `DB_NAME` | Sí | Sin valor predeterminado |
+| `DB_USER` | Sí | Sin valor predeterminado |
+| `DB_PASSWORD` | Sí | Sin valor predeterminado |
+
+Las variables se proporcionan mediante `.env`; `.env.example` contiene únicamente los nombres y valores predeterminados no sensibles. No se incluyen credenciales en el repositorio.
 
 ## 4. Modelo de datos
 
@@ -24,13 +32,13 @@ Pendiente de documentar.
 
 ## 6. Procedimientos almacenados
 
-Pendiente de documentar. El acceso a datos de la aplicación debe realizarse exclusivamente mediante Stored Procedures.
+Pendiente de documentar. No se han creado procedimientos almacenados.
 
 ## 7. Reglas de persistencia
 
-- Acceder a la base de datos exclusivamente mediante Stored Procedures.
-- No ejecutar consultas SQL directas desde los repositorios.
-- Utilizar parámetros para evitar SQL Injection.
+- El acceso a datos de la aplicación debe realizarse mediante Stored Procedures.
+- No se ejecutan consultas SQL directas desde repositorios.
+- Los endpoints implementados actualmente no ejecutan consultas ni acceden a repositorios.
 - Todo cambio de base de datos debe contar con su correspondiente script en `docs/scripts/`.
 
 ## 8. Transacciones
@@ -39,8 +47,8 @@ Pendiente de documentar.
 
 ## 9. Manejo de errores
 
-Pendiente de documentar.
+`GET /api/v1/testDB` responde HTTP 503 con código `DATABASE_CONFIGURATION_INCOMPLETE` cuando faltan variables requeridas o el puerto no es válido. Si no se establece la conexión o falla la autenticación, responde HTTP 503 con código `DATABASE_CONNECTION_FAILED`. Los detalles internos del controlador y los valores sensibles no se incluyen en la respuesta ni se registran en logs.
 
 ## 10. Historial de cambios de base de datos
 
-Pendiente de documentar. Los cambios futuros deberán registrarse con su script correspondiente en `docs/scripts/`.
+El script `docs/scripts/0001 - crear base de datos biblioteca.sql` crea la base de datos `Biblioteca` solo si no existe. Si ya existe, no la modifica. No crea objetos de esquema. Todo cambio futuro deberá contar con su script correspondiente en `docs/scripts/`.

@@ -1,25 +1,62 @@
 # Endpoints de la API
 
-Guía de consulta para consumir la API. Los endpoints de esta sección son los endpoints iniciales previstos; todavía no se documentan respuestas, estructuras, códigos HTTP ni comportamientos porque no hay implementaciones confirmadas.
+Guía de consulta para los endpoints implementados.
 
-## Endpoints iniciales previstos
+## GET `/api/v1/test`
 
-### Comprobación de funcionamiento de la API
-
-- **Estado:** previsto, pendiente de implementación.
-- **Método HTTP:** GET.
+- **Descripción:** comprueba que la API está funcionando; no requiere SQL Server.
+- **Método HTTP:** `GET`.
 - **URL:** `/api/v1/test`.
-- **Descripción:** comprobar que la API está funcionando.
+- **Headers:** no requiere headers específicos. La respuesta usa `application/json`.
+- **Parámetros de ruta:** ninguno.
+- **Parámetros de consulta:** ninguno.
+- **Body:** no aplica.
+- **Respuesta exitosa — HTTP 200:**
 
-### Comprobación de conexión con SQL Server
+```json
+{
+  "status": "operational"
+}
+```
 
-- **Estado:** previsto, pendiente de implementación.
-- **Método HTTP:** GET.
+## GET `/api/v1/testDB`
+
+- **Descripción:** intenta establecer una conexión autenticada con SQL Server usando la configuración de entorno. No ejecuta consultas.
+- **Método HTTP:** `GET`.
 - **URL:** `/api/v1/testDB`.
-- **Descripción:** comprobar la conexión real con SQL Server.
+- **Headers:** no requiere headers específicos. La respuesta usa `application/json`.
+- **Parámetros de ruta:** ninguno.
+- **Parámetros de consulta:** ninguno.
+- **Body:** no aplica.
+- **Respuesta exitosa — HTTP 200:** devuelve el estado de conexión sin exponer parámetros de infraestructura.
 
-## Detalle de endpoints implementados
+```json
+{
+  "status": "connected"
+}
+```
 
-Cuando un endpoint exista, documentar para él: descripción, método HTTP, URL, headers, parámetros de ruta, parámetros de consulta, body de entrada, respuesta exitosa y posibles errores con sus códigos HTTP. Completar esos datos a partir de la implementación, sin anticipar comportamientos.
+- **Configuración incompleta o puerto inválido — HTTP 503:** `missingVariables` indica las variables faltantes o inválidas, sin incluir sus valores.
+
+```json
+{
+  "error": {
+    "code": "DATABASE_CONFIGURATION_INCOMPLETE",
+    "message": "Database configuration is incomplete.",
+    "missingVariables": ["DB_NAME", "DB_USER", "DB_PASSWORD"]
+  }
+}
+```
+
+- **Fallo de conexión o autenticación — HTTP 503:** el detalle del controlador SQL no se expone.
+
+```json
+{
+  "error": {
+    "code": "DATABASE_CONNECTION_FAILED",
+    "message": "Unable to establish a connection with SQL Server."
+  }
+}
+```
 
 Este documento debe actualizarse obligatoriamente cada vez que se cree, modifique o elimine un endpoint.
